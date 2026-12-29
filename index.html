@@ -49,7 +49,7 @@ h1{font-size:20px;line-height:1.1;font-weight:700}
  <div class="meters"><div class="w">
   <div class="mt" style="--h:var(--c)"><span>História + recomendadas<small id="n1"></small></span><b id="p1">0%</b><div class="bar"><i id="b1"></i></div></div>
   <div class="mt" style="--h:var(--r)"><span>100% das missões<small id="n2"></small></span><b id="p2">0%</b><div class="bar"><i id="b2"></i></div></div>
-  <button class="next" id="next"><small>Próxima na história</small><strong id="nx"></strong></button>
+  <button class="next" id="next"><small id="nl"></small><strong id="nx"></strong></button>
  </div></div>
 </header>
 
@@ -58,6 +58,19 @@ nav{position:sticky;top:0;z-index:5;background:var(--k);border-bottom:2px solid 
 .seg{display:grid;grid-template-columns:repeat(4,auto);gap:6px}
 .seg button{min-height:44px;padding:0 6px;background:var(--p);border:1px solid var(--l);font-size:14px;font-weight:600;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--y);color:var(--k);border-color:var(--y)}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tabs button{min-height:46px;background:none;border:0;border-bottom:4px solid var(--l);font-size:18px;font-weight:700;cursor:pointer}
+#tabs button[aria-pressed=true]{border-color:var(--y);color:var(--y)}
+#seg{margin-top:8px}
+.tl label.row{border-top:0;position:relative;padding-block:11px}
+.tl label.row::before{content:"";position:absolute;left:27px;top:0;bottom:0;width:2px;background:var(--l)}
+.tl .row input{position:relative;border-color:var(--y)}
+.tl .side input{border-color:var(--c)}
+.tl .side input:checked{background-color:var(--c)}
+.tl .side .tag{background:none;color:var(--c);border:1px solid var(--c)}
+.tl .main .tag{background:var(--y);color:var(--k)}
+.tl .row.now{background:#26272f}
+.tl .now b::before{content:"Faça agora";display:table;background:var(--r);color:var(--k);font-size:14px;padding:1px 8px;margin-bottom:4px}
 #q{width:100%;height:44px;margin-top:6px;padding:0 12px;background:var(--p);border:1px solid var(--l);border-radius:0}
 #q::placeholder{color:var(--m)}
 main{padding-block:22px 40px}
@@ -96,14 +109,20 @@ footer button{min-height:44px;padding:0 16px;background:var(--k);color:var(--y);
 #toast button{min-height:44px;padding:0 16px;background:var(--k);color:var(--y);border:0;font-weight:700;cursor:pointer}
 </style>
 <nav><div class="w">
+ <div id="tabs"><button data-v="list">Lista</button><button data-v="tl">Timeline</button></div>
+ <div id="tools">
  <div class="seg" id="seg"><button data-f="all">Todas</button><button data-f="rec">Fazer</button><button data-f="skip">Pular</button><button data-f="todo">Faltam</button></div>
  <input id="q" type="search" placeholder="Buscar missão ou personagem" aria-label="Buscar missão ou personagem">
+ </div>
 </div></nav>
 <main class="w">
+ <div id="v-tl" class="tl" hidden><h2>Timeline</h2><p class="sub">História e secundárias recomendadas na ordem sugerida. Siga de cima para baixo. Se uma missão ainda não apareceu, avance para a próxima ou pule um dia no jogo: várias chegam por ligação.</p><div id="g-tl"></div><p class="sub" id="tl-dlc">Tem a Phantom Liberty? Ligue a chave no fim da aba Lista e ela entra aqui no ponto certo.</p></div>
+ <div id="v-list">
  <section id="s-main"><h2>História principal</h2><p class="sub">São obrigatórias para zerar, menos o tutorial. No Ato 2, as três linhas podem ser feitas na ordem que você quiser.</p><div id="g-main"></div></section>
  <section id="s-side"><h2>Secundárias</h2><p class="sub">Faça as amarelas antes de entrar no Embers, no Ato 3. Ali é o ponto sem retorno.</p><div id="g-side"></div></section>
  <section id="s-dlc"><h2>Phantom Liberty</h2><label class="sw"><span>Tenho a expansão<small>Libera a lista e soma nas porcentagens de recomendadas e 100%</small></span><input type="checkbox" id="dlc"></label><div id="g-dlc"></div></section>
  <p id="none" hidden>Nenhuma missão com esse filtro.</p>
+ </div>
 </main>
 <footer><div class="w"><p>O 100% conta as missões desta lista. Serviços dos Canais, ocorrências da polícia e ciberpsicopatas individuais ficam de fora. Duas missões exclusivas dos rumos Nômade e Corporativo também saíram, porque não aparecem para um Marginal.</p><p>“Fazer” e “Pular” são opinião, pensada para quem quer boas histórias sem completar tudo.</p><p id="sync">O progresso fica só neste celular. Salve um backup de vez em quando, principalmente antes de limpar o navegador ou desinstalar.</p><div class="fb"><button id="save">Salvar backup</button><button id="load">Restaurar backup</button><button id="reset">Zerar progresso</button></div><input type="file" id="file" accept=".json,application/json" aria-label="Arquivo de backup" hidden></div></footer>
 <div id="toast" role="status" hidden><span></span><button>Desfazer</button></div>
@@ -141,7 +160,7 @@ const MAIN=[
 ['gimme','Bichos escrotos','Gimme Danger',1],
 ['playsafe','Eu quero é botar meu bloco na rua','Play It Safe',1],
 ['search','Tropa de elite','Search and Destroy',1]]],
-['Ato 2: fechamento','',[['tapeworm','Parasita','Tapeworm',1,'Avança aos poucos, conforme você progride nas outras linhas.']]],
+['Ato 2: fechamento','',[['tapeworm','Parasita','Tapeworm',1,'Uma conversa com o Johnny, depois de “Tropa de elite”.']]],
 ['Ato 3','O final muda com as suas escolhas',[
 ['nocturne','Nocturne op. 55 nº 1','Nocturne Op55N1',1,'Salve à mão e termine as secundárias que quiser antes de entrar no Embers.','Ponto sem retorno'],
 ['finale','Missões do final escolhido','Depende da sua decisão',1,'Os nomes ficam escondidos para não dar spoiler. Marque quando concluir a rota.'],
@@ -293,6 +312,20 @@ const DLC=[
 ['pls17','Caubói fora da lei','Leon Rinder',0],
 ['pls18','A mesma estória','Nele Springer',0]]]];
 
+// Ordem sugerida: [fase, resumo, [id ou [id, por que agora]], só com a expansão]
+const TL=[
+['Ato 1','Direto ao ponto, só em Watson',['streetkid','practice','rescue',['gun','Já está liberada e é caminho: a loja fica no seu prédio.'],'ripperdoc','ride','pickup','information',['heist','Último ponto antes de a cidade inteira abrir. Reserve um tempo.'],'lovefire','playing']],
+['Respire e conheça a cidade','Tudo curto, antes de pegar as linhas grandes',[['heroes','Atenda a Mama Welles assim que ela ligar.'],['smallman','Só libera depois da anterior. Exclusiva do Marginal.'],'happy','burning','machinegun','disclosure',['humannature','Um táxi bate no seu carro enquanto você dirige.']]],
+['Evelyn, primeira metade','',['autolove',['coin','Fica em Japantown, perto de onde você acabou de sair.'],'space',['tuneup','O Delamain chama depois de “Natureza humana”.'],['epi','Abre a caça aos 7 táxis.'],'epi-north','disaster',['rollercoaster','Tem que ser agora: some ao terminar a próxima missão da história.'],['epi-coast','Aproveite que está em Coastview.'],'double']],
+['Panam e as portas que ela abre','',['ghost',['epi-bad','Aproveite que está nas Terras Baldias.'],'lightning',['wartime','Libera Panam, River, Peralez, Joshua e o avanço do Takemura.'],'riders',['fought','A Elizabeth Peralez liga depois de “Peguem o pombo!”.']]],
+['Evelyn, segunda metade','',['maptann','walkline','transmission','neverfade',['clowns','Libera depois de “Horizonte distante”. Fale com o Ozob antes de lutar com ele em Pacifica. É criação brasileira, do pessoal do Jovem Nerd.']]],
+['Judy, River, Panam e Joshua','Intercaladas, porque cada linha faz você esperar entre uma missão e outra',['bothsides',['littlehelp','Fique do lado da Panam. Entregar o plano dela fecha um final.'],'exfactor','hunt',['sinnerman','A Wakako liga. Não atire no Joshua.'],'following','epi-rancho','light','dreamon',['epi-oak','North Oak, nas colinas.'],'wontgo','talkin']],
+['Takemura','A história acelera aqui',['downstreet',['epi-well','Táxi curto, para respirar.'],'gimme','epi-glen',['dontlose','Só libera com os 7 táxis entregues.'],'playsafe','search',['tapeworm','Acontece logo depois. Aceite a proposta do Johnny.'],['violence','Libera depois de “Tropa de elite”.']]],
+['Feche Judy e Panam','',['pisces','pyramid','flyaway',['queen','Fecha a linha da Panam e libera um final.']]],
+['Johnny, Rogue e Kerry','Só abre depois de “Parasita”',['chippin','coolmetal','blistering','holdin','second','likesupreme','rebel','wannahear','offleash',['boat','Aparece cerca de um dia de jogo depois da anterior.']]],
+['Phantom Liberty','Já podia ser jogada antes, mas aqui você chega forte e com as amizades resolvidas',['pl1','pl2','pl3','pl4',['pls5','Começa ao achar um grafite de tarô em Dogtown.'],'pl5','pl6','pl7',['pls2','O Sr. Hands chama depois de “Agora só falta você”.'],['pls3','Chega pelo Sr. Hands, junto com a anterior.'],'pl8','pls1','pl9','pl10','pl11',['pls4','O Sr. Hands liga depois de “Vai dar merda”.'],'pl12','pl13'],1],
+['Final','Só entre no Embers com tudo acima resolvido',['nocturne','finale','epilogue']]];
+
 const $=i=>document.getElementById(i),KEY='nc-missoes-v1';
 let st={},ui={f:'all',q:''};
 try{st=JSON.parse(localStorage.getItem(KEY))||{};ui=JSON.parse(localStorage.getItem(KEY+'-ui'))||ui}catch(e){}
@@ -306,6 +339,20 @@ $('g-main').innerHTML=MAIN.map(g=>group(g,1)).join('');
 $('g-side').innerHTML=SIDE.map(g=>group(g)).join('');
 $('g-dlc').innerHTML=DLC.map(g=>group(g)).join('');
 const groups=[...document.querySelectorAll('details')].map((el,i)=>({el,g:[...MAIN,...SIDE,...DLC][i]}));
+
+const byId=Object.fromEntries([...M,...S,...D].map(m=>[m[0],m])),isMain=new Set([...M,...DLC[0][2]].map(m=>m[0]));
+const phases=TL.map(p=>({p,l:p[2].map(x=>byId[Array.isArray(x)?x[0]:x])}));
+$('g-tl').innerHTML=phases.map(({p,l})=>`<details><summary><span>${p[0]}</span><em></em>${p[1]?`<small>${p[1]}</small>`:''}</summary>${l.map((m,i)=>{const x=p[2][i],n=Array.isArray(x)?x[1]:m[4],h=isMain.has(m[0]);return`<label class="row ${h?'main':'side'}"><input type="checkbox" id="t-${m[0]}"><span><b>${m[1]}</b>${m[2]&&m[2]!==m[1]?`<i>${m[2]}</i>`:''}${n||m[5]?`<p>${m[5]?`<u>${m[5]}.</u> `:''}${n||''}</p>`:''}</span><span class="tag">${h?'História':'Secundária'}</span></label>`}).join('')}</details>`).join('');
+[...$('g-tl').children].forEach((el,i)=>phases[i].el=el);
+const live=()=>phases.filter(x=>!x.p[3]||on('_dlc')),nextTl=()=>live().flatMap(x=>x.l).find(m=>!on(m[0]));
+const nextUp=()=>ui.v==='tl'?nextTl():M.find(m=>!on(m[0]));
+let at=null;
+function timeline(){
+ const n=nextTl(),dlc=on('_dlc');$('tl-dlc').hidden=dlc;
+ for(const {el,l,p} of phases){const x=pc(l);el.hidden=!!p[3]&&!dlc;el.querySelector('em').textContent=x.n+'/'+x.t;el.classList.toggle('full',x.n===x.t)}
+ document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));
+ if(n){const e=$('t-'+n[0]);e.closest('label').classList.add('now');const d=e.closest('details');if(d!==at){d.open=true;at=d}}
+}
 
 // um prédio por missão principal
 const H=[52,70,44,84,60,96,74,118,58,88,66,104,78,126,62,92,140,72,108,56,98,80,132,68,112,86,150,102,64];
@@ -323,11 +370,11 @@ function paint(){
  $('pct').textContent=a.p+'%';
  $('left').textContent=a.n===a.t?'Você zerou!':`${a.t-a.n===1?'falta':'faltam'} ${a.t-a.n} de ${a.t}`;
  [[b,1],[c,2]].forEach(([x,i])=>{$('p'+i).textContent=x.p+'%';$('b'+i).style.width=x.n/x.t*100+'%';$('n'+i).textContent=`${x.n} de ${x.t} missões`});
- const nx=M.find(m=>!on(m[0]));$('next').hidden=!nx;if(nx)$('nx').textContent=nx[1];
+ const nx=nextUp();$('next').hidden=!nx;if(nx)$('nx').textContent=nx[1];$('nl').textContent=ui.v==='tl'?'Próxima na timeline':'Próxima na história';
  for(const w of wins)w.setAttribute('fill',on(w.dataset.b)?['#02d7f2','#fcee0a','#ff4d5e','#02d7f2','#fcee0a'][w.dataset.n]:'#26262c');
  for(const {el,g} of groups){const x=pc(g[2]);el.querySelector('em').textContent=x.n+'/'+x.t;el.classList.toggle('full',x.n===x.t);el.querySelector('.all').textContent=x.n===x.t?'Desmarcar todas':'Marcar todas'}
  document.querySelectorAll('.row input').forEach(e=>e.checked=on(e.id.slice(2)));
- $('dlc').checked=dlc;
+ $('dlc').checked=dlc;timeline();
 }
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’]/g,"'").toLowerCase();
 function filter(){
@@ -335,6 +382,8 @@ function filter(){
  for(const {el,g} of groups){let n=0;const inG=q&&norm(g[0]).includes(q),rows=el.querySelectorAll('.row');
   g[2].forEach((m,i)=>{const ok=(ui.f==='all'||ui.f==='rec'&&m[3]||ui.f==='skip'&&!m[3]||ui.f==='todo'&&!on(m[0]))&&(!q||inG||norm(m[1]+' '+m[2]).includes(q));rows[i].hidden=!ok;n+=ok});
   el.hidden=!n;el.querySelector('.all').hidden=!!q||ui.f!=='all';if(q&&n)el.open=true;if(!el.closest('#g-dlc')||dlc)any+=n}
+ const tl=ui.v==='tl';$('v-tl').hidden=!tl;$('v-list').hidden=$('tools').hidden=tl;
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='tl')===tl));
  $('g-dlc').hidden=!dlc;
  $('s-main').hidden=!groups.some(x=>!x.el.hidden&&x.el.closest('#g-main'));
  $('s-side').hidden=!groups.some(x=>!x.el.hidden&&x.el.closest('#g-side'));
@@ -349,11 +398,12 @@ function toast(msg,undo){const T=$('toast');T.hidden=false;T.firstChild.textCont
 const prev=ks=>Object.fromEntries(ks.map(k=>[k,on(k)]));
 
 
-document.querySelector('main').addEventListener('change',e=>{const i=e.target;if(i.id==='dlc'){set({_dlc:i.checked});filter()}else if(i.id.startsWith('m-'))set({[i.id.slice(2)]:i.checked})});
+document.querySelector('main').addEventListener('change',e=>{const i=e.target;if(i.id==='dlc'){set({_dlc:i.checked});filter()}else if(/^[mt]-/.test(i.id))set({[i.id.slice(2)]:i.checked})});
 groups.forEach(({el,g})=>el.querySelector('.all').onclick=()=>{const ks=g[2].map(m=>m[0]),v=!ks.every(on),p=prev(ks);set(Object.fromEntries(ks.map(k=>[k,v])));toast(v?`${g[0]}: tudo marcado`:`${g[0]}: tudo desmarcado`,p)});
 $('seg').onclick=e=>{const f=e.target.dataset.f;if(f){ui.f=f;local();filter()}};
 $('q').oninput=e=>{ui.q=e.target.value;local();filter()};
-$('next').onclick=()=>{const m=M.find(m=>!on(m[0]));if(!m)return;ui.f='all';ui.q=$('q').value='';local();filter();const i=$('m-'+m[0]);i.closest('details').open=true;i.closest('label').scrollIntoView({block:'center'});i.focus({preventScroll:true})};
+$('tabs').onclick=e=>{const v=e.target.dataset.v;if(!v||v===ui.v)return;ui.v=v;local();paint();filter();const y=document.querySelector('main').getBoundingClientRect().top+scrollY-document.querySelector('nav').offsetHeight;if(scrollY>y)scrollTo(0,y)};
+$('next').onclick=()=>{const m=nextUp();if(!m)return;const t=ui.v==='tl';ui.f='all';ui.q=$('q').value='';local();filter();const i=$((t?'t-':'m-')+m[0]);i.closest('details').open=true;i.closest('label').scrollIntoView({block:'center'});i.focus({preventScroll:true})};
 $('reset').onclick=()=>{const ks=[...M,...S,...D].map(m=>m[0]).filter(on);if(!ks.length)return;const p=prev(ks);set(Object.fromEntries(ks.map(k=>[k,false])));filter();toast('Progresso zerado',p)};
 $('save').onclick=async()=>{
  const d=new Date(),n=`night-city-backup-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`,txt=JSON.stringify({app:'nc-missoes',st}),f=new File([txt],n,{type:'application/json'});
@@ -364,7 +414,11 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
  const ks=['_dlc',...[...M,...S,...D].map(m=>m[0])],p=prev(ks);
  try{const b=JSON.parse(await f.text());if(b.app!=='nc-missoes'||!b.st)throw 0;set(Object.fromEntries(ks.map(k=>[k,!!(b.st[k]&&b.st[k].v)])));filter();toast('Backup restaurado',p)}
  catch(x){toast('Este arquivo não é um backup do tracker',{})}};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator){
+ // versão nova instalada: recarrega sozinho, com o progresso já salvo
+ const sw=navigator.serviceWorker,had=!!sw.controller;let done=0;
+ sw.addEventListener('controllerchange',()=>{if(had&&!done){done=1;location.reload()}});
+ sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 $('q').value=ui.q;paint();filter();
 const cur=M.find(m=>!on(m[0]));if(cur)$('m-'+cur[0]).closest('details').open=true;
